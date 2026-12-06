@@ -1,5 +1,6 @@
 import { assert, describe, it } from "vitest";
 import { commands } from "vitest/browser";
+import { isError } from "../src/errors.ts";
 import { PWBHost } from "../src/PWBHost.ts";
 
 describe("host -> worker", () => {
@@ -969,5 +970,33 @@ describe("close event", () => {
 		assert.equal(before2, false);
 		assert.equal(after1, true);
 		assert.equal(after2, true);
+	});
+});
+
+describe("isError", () => {
+	const check = () => {
+		assert.isTrue(isError(new Error("x")));
+		assert.isTrue(isError(new TypeError("x")));
+		assert.isTrue(isError(new DOMException("x", "NotFoundError")));
+		assert.isFalse(isError("x"));
+		assert.isFalse(isError(undefined));
+		assert.isFalse(isError(null));
+		assert.isFalse(isError({ message: "x" }));
+	};
+
+	it("works with Error.isError", () => {
+		check();
+		assert.isFalse(isError(Object.create(Error.prototype)));
+	});
+
+	it("works without Error.isError", () => {
+		const original = Error.isError;
+		// @ts-expect-error
+		delete Error.isError;
+		try {
+			check();
+		} finally {
+			Error.isError = original;
+		}
 	});
 });

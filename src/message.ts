@@ -1,3 +1,5 @@
+import { isError } from "./errors.ts";
+
 export const MSGTYPE_QUERY = 0;
 export const MSGTYPE_RESPONSE = 1;
 export const MSGTYPE_HOST_ID = 2;
@@ -25,19 +27,6 @@ export type Message =
 	| HostLockMessage
 	| WorkerLockMessage
 	| WorkerErrorMessage;
-
-// Needed because Safari's Error.isError returns false for DOMException https://bugs.webkit.org/show_bug.cgi?id=292727
-export const isDOMException = (value: unknown): value is DOMException => {
-	return typeof DOMException !== "undefined" && value instanceof DOMException;
-};
-
-const isError = (error: unknown): error is Error => {
-	if (Error.isError) {
-		return Error.isError(error) || isDOMException(error);
-	}
-
-	return true;
-};
 
 export const parseMessage = (message: unknown) => {
 	if (!Array.isArray(message) || message.length < 2 || message.length > 4) {

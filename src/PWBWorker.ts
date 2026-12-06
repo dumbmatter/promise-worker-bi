@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import { toError } from "./errors.ts";
 import {
 	MSGTYPE_HOST_ID,
 	MSGTYPE_HOST_LOCK,
@@ -12,7 +13,7 @@ import {
 	type WorkerErrorMessage,
 	type WorkerLockMessage,
 } from "./message.ts";
-import { logError, PWBBase, toError } from "./PWBBase.ts";
+import { logError, PWBBase } from "./PWBBase.ts";
 
 let nextMessageID = 0;
 

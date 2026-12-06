@@ -1,5 +1,5 @@
+import { toError } from "./errors.ts";
 import {
-	isDOMException,
 	MSGTYPE_QUERY,
 	MSGTYPE_RESPONSE,
 	parseMessage,
@@ -19,40 +19,6 @@ export const logError = (err: Error) => {
 	// Logging in the console makes debugging in the worker easier
 	console.error("Error in worker:");
 	console.error(err); // Safari needs it on new line
-};
-
-// Sending an error to the other side fails if it can't be structured cloned, such as if it contains an uncloneable value (like a symbol in `cause`) or if the browser can't clone that error type (like QuotaExceededError in Chrome 142). In that case, send a plain Error with the same message and stack instead. (The name is not worth copying, since structured clone replaces non-standard error names with "Error".)
-const toCloneableError = (error: Error): Error => {
-	try {
-		structuredClone(error);
-		return error;
-	} catch {
-		const copy = new Error(error.message);
-		if (error.stack !== undefined) {
-			copy.stack = error.stack;
-		}
-		return copy;
-	}
-};
-
-// Convert any thrown/rejected value into an Error, so it can be sent to the other side
-export const toError = (value: unknown): Error => {
-	if (Error.isError ? Error.isError(value) || isDOMException(value) : value instanceof Error) {
-		return toCloneableError(value as Error);
-	}
-
-	let message;
-	if (typeof value === "string") {
-		message = value;
-	} else {
-		try {
-			message = JSON.stringify(value) ?? String(value);
-		} catch {
-			message = String(value);
-		}
-	}
-
-	return new Error(message);
 };
 
 // This used to be `worker instanceof Worker` but I have recieved reports that in some weird cases, Safari will
