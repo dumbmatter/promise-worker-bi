@@ -1,3 +1,7 @@
+# v6.0.6, UNRELEASED
+
+- Errors that can't be structured cloned are now sent to the other side as a plain Error with the same message and stack.
+
 # v6.0.5, 2026-11-21
 
 - In a Shared Worker, `promiseWorker.postMessage(message, hostID)` now rejects if that host closes before responding, or if no host with that ID is connected. The error has `name` set to `"HostClosedError"`. Previously the promise would never settle. Broadcast messages (no hostID) are unchanged.

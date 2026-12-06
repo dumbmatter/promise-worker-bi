@@ -183,6 +183,23 @@ describe("host -> worker", () => {
 		);
 	});
 
+	it("handles errors that can't be structured cloned", () => {
+		const worker = new Worker(new URL("./fixtures/worker-error-uncloneable.ts", import.meta.url), {
+			type: "module",
+		});
+		const promiseWorker = new PWBHost(worker);
+
+		return promiseWorker.postMessage("foo").then(
+			() => {
+				throw new Error("expected an error here");
+			},
+			(err) => {
+				assert.instanceOf(err, Error);
+				assert.equal(err.message, "uncloneable busted");
+			},
+		);
+	});
+
 	it("handles non-Error errors", async () => {
 		const worker = new Worker(new URL("./fixtures/worker-error-non-error.ts", import.meta.url), {
 			type: "module",
@@ -624,6 +641,22 @@ describe("worker -> host", () => {
 				assert.instanceOf(error, DOMException);
 				assert.equal(error.name, "NotFoundError");
 				assert.equal(error.message, "unhandled-rejection-dom-exception");
+				resolve();
+			});
+		});
+	});
+
+	it("handles unhandled rejections of values that can't be structured cloned", () => {
+		return new Promise<void>((resolve) => {
+			const worker = new Worker(
+				new URL("./fixtures/worker-host-unhandled-rejection-uncloneable.ts", import.meta.url),
+				{ type: "module" },
+			);
+			const promiseWorker = new PWBHost(worker);
+
+			promiseWorker.addEventListener("error", ({ error }) => {
+				assert.instanceOf(error, Error);
+				assert.equal(error.message, "unhandled-rejection-uncloneable");
 				resolve();
 			});
 		});
