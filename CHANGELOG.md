@@ -1,4 +1,4 @@
-# v6.0.6, UNRELEASED
+# v6.0.6, 2026-12-06
 
 - Errors that can't be structured cloned are now sent to the other side as a plain Error with the same message and stack.
 
